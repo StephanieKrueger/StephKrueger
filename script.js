@@ -1,30 +1,65 @@
 const inquiryForm = document.querySelector("#inquiry-form");
 const formStatus = document.querySelector("#form-status");
+const submitButton = inquiryForm.querySelector('button[type="submit"]');
+
+// Formspree endpoint for the inquiry form (free tier). If this is ever
+// emptied, the form falls back to its old mailto behavior.
+const FORMSPREE_ENDPOINT = "https://formspree.io/f/xwlbropp";
+const CONTACT_EMAIL = "hello@stephkrueger.com";
 
 document.querySelector("#year").textContent = new Date().getFullYear();
 
-inquiryForm.addEventListener("submit", (event) => {
+if (FORMSPREE_ENDPOINT) {
+  formStatus.textContent = "Send it right from here. I reply within two business days.";
+}
+
+inquiryForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   if (!inquiryForm.reportValidity()) return;
 
   const formData = new FormData(inquiryForm);
   const subject = `Project inquiry from ${formData.get("name")}`;
-  const body = [
-    `Name: ${formData.get("name")}`,
-    `Email: ${formData.get("email")}`,
-    `Project type: ${formData.get("project-type")}`,
-    `Budget: ${formData.get("budget")}`,
-    `Timeline: ${formData.get("timeline")}`,
-    "",
-    formData.get("project"),
-  ].join("\n");
-  const mailto = `mailto:hello@stephaniekrueger.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
-  formStatus.textContent = "Your email app is opening with your inquiry. If it doesn't open, check your browser's email settings.";
-  window.location.href = mailto;
+  if (!FORMSPREE_ENDPOINT) {
+    const body = [
+      `Name: ${formData.get("name")}`,
+      `Email: ${formData.get("email")}`,
+      `Project type: ${formData.get("project-type")}`,
+      `Budget: ${formData.get("budget")}`,
+      `Timeline: ${formData.get("timeline")}`,
+      "",
+      formData.get("project"),
+    ].join("\n");
+    const mailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+    formStatus.textContent = "Your email app is opening with your inquiry. If it doesn't open, check your browser's email settings.";
+    window.location.href = mailto;
+    return;
+  }
+
+  formData.set("subject", subject);
+  submitButton.disabled = true;
+  formStatus.textContent = "Sending your inquiry...";
+
+  try {
+    const response = await fetch(FORMSPREE_ENDPOINT, {
+      method: "POST",
+      body: formData,
+      headers: { Accept: "application/json" },
+    });
+
+    if (!response.ok) throw new Error(`Formspree responded ${response.status}`);
+
+    inquiryForm.reset();
+    formStatus.textContent = "Thank you, it is on its way. I will be in touch within two business days.";
+  } catch (error) {
+    // Keep the visitor's words in the form and give them a direct route.
+    formStatus.textContent = `That did not send. Please email me directly at ${CONTACT_EMAIL} and I will pick it up from there.`;
+  } finally {
+    submitButton.disabled = false;
+  }
 });
-
 
 // Reveal sections as they enter the viewport.
 const revealObserver = new IntersectionObserver((entries) => {

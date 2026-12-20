@@ -129,6 +129,7 @@ h2 { margin-bottom: 0; font-size: clamp(48px, 4.7vw, 66px); line-height: .92; }
 .form-submit { display: flex; align-items: center; gap: 19px; margin-top: 31px; }
 .form-submit button { display: inline-flex; justify-content: space-between; align-items: center; gap: 28px; padding: 14px 18px; border: 1px solid var(--charcoal); background: var(--charcoal); color: var(--ivory); cursor: pointer; font-size: 11px; letter-spacing: .04em; transition: background .22s ease, color .22s ease; }
 .form-submit button:hover { background: var(--rose); color: var(--charcoal); }
+.form-submit button:disabled { opacity: .6; cursor: wait; }
 .form-submit button span { font-size: 16px; }
 .form-submit p { max-width: 220px; margin: 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
 
