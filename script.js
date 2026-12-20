@@ -10,7 +10,7 @@ const CONTACT_EMAIL = "hello@stephkrueger.com";
 document.querySelector("#year").textContent = new Date().getFullYear();
 
 if (FORMSPREE_ENDPOINT) {
-  formStatus.textContent = "Send it right from here. I reply within two business days.";
+  formStatus.innerHTML = 'Send it right from here. I reply within two business days. <a href="privacy.html">Privacy</a>';
 }
 
 inquiryForm.addEventListener("submit", async (event) => {

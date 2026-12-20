@@ -294,8 +294,9 @@ h1 em::after { position: absolute; left: 2px; right: 2px; bottom: .02em; height:
 @keyframes drift { 50% { transform: translateY(-14px) rotate(24deg); } }
 .engraving-flower { transform-origin: 210px 470px; animation: sway 7s ease-in-out infinite; }
 @keyframes sway { 50% { transform: rotate(1.6deg); } }
-.marquee { overflow: hidden; border-block: 1px solid var(--rule); background: var(--parchment); padding: 13px 0; transform: rotate(-.6deg) scale(1.01); }
-.marquee-track { display: flex; width: max-content; white-space: nowrap; font: italic 500 21px var(--serif); color: #6f565a; animation: marquee 30s linear infinite; }
+html, body { overflow-x: clip; }
+.marquee { overflow: hidden; border-block: 1px solid var(--rule); background: var(--parchment); padding: 10px 0 12px; transform: rotate(-.6deg) scale(1.01); }
+.marquee-track { display: flex; align-items: center; width: max-content; white-space: nowrap; font: italic 500 21px/1.1 var(--serif); color: #6f565a; animation: marquee 30s linear infinite; }
 .marquee:hover .marquee-track { animation-play-state: paused; }
 @keyframes marquee { to { transform: translateX(-50%); } }
 .project-card { transition: transform .45s cubic-bezier(.2,.7,.2,1); }
