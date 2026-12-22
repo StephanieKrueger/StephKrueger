@@ -4,7 +4,7 @@ function enterMeadow(){intro?.classList.add("is-dismissed");world?.classList.add
 start?.addEventListener("click",enterMeadow);
 const carousel=document.querySelector("#carousel"),slides=[...document.querySelectorAll(".project-slide")],current=document.querySelector("#slide-current");
 let active=0;
-function showSlide(next){if(!slides.length)return;active=(next+slides.length)%slides.length;slides.forEach((slide,i)=>{const on=i===active;slide.classList.toggle("is-active",on);slide.setAttribute("aria-hidden",String(!on));});if(current)current.textContent=String(active+1).padStart(2,"0");carousel?.setAttribute("data-theme",slides[active].dataset.theme||"rose");}
+function showSlide(next){if(!slides.length)return;active=(next+slides.length)%slides.length;slides.forEach((slide,i)=>{const on=i===active;slide.classList.toggle("is-active",on);slide.setAttribute("aria-hidden",String(!on));});if(current)current.textContent=String(active+1).padStart(2,"0");carousel?.setAttribute("data-theme",slides[active].dataset.theme||"rose");window.dispatchEvent(new CustomEvent("portfolio:slide",{detail:{index:active}}));}
 document.querySelector(".carousel-prev")?.addEventListener("click",()=>showSlide(active-1));
 document.querySelector(".carousel-next")?.addEventListener("click",()=>showSlide(active+1));
 document.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")showSlide(active-1);if(e.key==="ArrowRight")showSlide(active+1);if(e.key==="Escape"&&!intro?.classList.contains("is-dismissed"))enterMeadow();});
