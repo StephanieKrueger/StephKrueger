@@ -101,3 +101,20 @@ body.meadow-page{margin:0;overflow:hidden;background:#f3d8df;color:var(--meadow-
 @media(max-width:850px){.meadow-header{height:82px;padding-inline:22px}.availability{font-size:7px}.meadow-wordmark{font-size:8px;letter-spacing:.08em}.meadow-nav{gap:15px}.project-slide{padding:110px 75px 90px;gap:4vw;grid-template-columns:1fr .8fr}.slide-copy h2{font-size:clamp(62px,10vw,100px)}.slide-preview{width:min(35vw,340px)}}
 @media(max-width:620px){.meadow-header{height:82px;grid-template-columns:1fr auto;padding:0 18px}.availability{display:none}.meadow-wordmark{grid-column:1;grid-row:1;text-align:left;font-size:7px}.meadow-nav{grid-column:2;grid-row:1;gap:12px}.meadow-nav a,.meadow-sound{font-size:8px}.project-carousel{inset:0}.project-slide{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:100px 54px 105px;gap:25px}.slide-copy{margin:0;max-width:100%}.slide-eyebrow{font-size:7px;margin-bottom:16px}.slide-copy h2{font-size:clamp(62px,16vw,94px);margin-bottom:20px}.slide-description{font-size:11px;line-height:1.75;max-width:330px}.slide-preview{width:min(55vw,245px);height:26vh;min-height:150px;aspect-ratio:auto;align-self:flex-end;margin-right:4px}.preview-caption{font-size:6px;padding:8px}.carousel-arrow{width:34px;height:34px;font-size:17px;top:auto;bottom:37px;transform:none}.carousel-arrow:hover{transform:scale(1.06)}.carousel-prev{left:18px}.carousel-next{right:18px}.slide-counter{left:20px;bottom:83px}.carousel-hint{right:20px;bottom:83px;font-size:6px;gap:5px}.fish-bubble{width:40px;height:40px;right:9%;top:17%}.fish-bubble span{font-size:20px}.meadow-footer{height:28px;padding:0 18px;font-size:6px}.meadow-footer span:nth-child(2){display:none}.intro-center h1{font-size:70px}.intro-kicker,.intro-subtitle{font-size:7px}.start-exploring{margin-top:40px}.grass-back{height:34%}.grass-front{height:23%}.flower{transform:scale(.65)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Real-time 3D meadow layer */
+.project-carousel{isolation:isolate;background:#f4dde6}
+.meadow-canvas{position:absolute;inset:0;z-index:0;overflow:hidden}
+.meadow-canvas canvas{display:block;width:100%;height:100%}
+.project-carousel .landscape{display:none!important}
+.project-slides,.slide-counter,.carousel-arrow,.carousel-hint,.fish-bubble{z-index:5}
+.meadow-header,.meadow-footer{z-index:20}
+.project-slide{pointer-events:none}
+.project-slide.is-active{pointer-events:auto}
+.slide-copy h2{color:#3e3f1c;text-shadow:0 2px 18px #f4dde680}
+.slide-description{color:#3e3f1c;text-shadow:0 1px 10px #f4dde6cc}
+.view-project{color:#3e3f1c;text-shadow:none;border-bottom:1px solid currentColor}
+.carousel-arrow{color:#3e3f1c;border-color:#3e3f1c66;background:#f4dde688}
+.slide-counter,.carousel-hint,.meadow-footer{color:#3e3f1c;text-shadow:0 1px 8px #f4dde6}
+.meadow-footer a{color:#3e3f1c}
+@media(max-width:620px){.slide-copy h2{font-size:clamp(58px,15vw,88px)}.slide-preview{background:#fff9efd9}}
