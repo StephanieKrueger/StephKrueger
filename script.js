@@ -1,181 +1,262 @@
-const inquiryForm = document.querySelector("#inquiry-form");
-const formStatus = document.querySelector("#form-status");
-const submitButton = inquiryForm.querySelector('button[type="submit"]');
+const intro=document.querySelector('.intro');
+const showcase=document.querySelector('.showcase');
+const header=document.querySelector('.site-header');
+const reading=document.querySelector('.reading-page');
+const title=document.querySelector('.project-title');
+const description=document.querySelector('.project-description');
+const projectLink=document.querySelector('.project-link');
+const previewLink=document.querySelector('.project-preview');
+const soundButton=document.querySelector('.sound-button');
+const cursor=document.querySelector('.cursor');
+let current=0, mode='intro', sound=false, audioContext, lastMove=0, touchStart=null, dragStart=null, toastTimer, resizeTimer;
+const meadowAudio=new Audio('assets/meadow-breeze.mp3');
+meadowAudio.loop=true;
+meadowAudio.volume=.35;
+meadowAudio.preload='none';
+Meadow.init(document.querySelector('#landscape'));
 
-// Formspree endpoint for the inquiry form (free tier). If this is ever
-// emptied, the form falls back to its old mailto behavior.
-const FORMSPREE_ENDPOINT = "https://formspree.io/f/xwlbropp";
-const CONTACT_EMAIL = "hello@stephkrueger.com";
-
-document.querySelector("#year").textContent = new Date().getFullYear();
-
-if (FORMSPREE_ENDPOINT) {
-  formStatus.innerHTML = 'Send it right from here. I reply within two business days. <a href="privacy.html">Privacy</a>';
+function displayTitle(text){
+  const words=text.split(' ');
+  return words.map((word,i)=>i===0||/^[A-Z]/.test(word)
+    ? '<span class="initial">'+word[0]+'</span>'+word.slice(1) : word).join(' ');
 }
-
-inquiryForm.addEventListener("submit", async (event) => {
+function outlineFlower(){
+  const points=[];
+  for(let i=0;i<=240;i++){
+    const a=i/240*Math.PI*2-Math.PI/2;
+    const r=20+1.6*Math.cos(a*12);
+    points.push((i?'L':'M')+(24+Math.cos(a)*r).toFixed(2)+' '+(24+Math.sin(a)*r).toFixed(2));
+  }
+  document.querySelectorAll('.flower-outline').forEach(p=>p.setAttribute('d',points.join(' ')+'Z'));
+}
+function setColor(color){
+  document.documentElement.style.setProperty('--accent',color);
+}
+function fitTitle(){
+  if(showcase.hidden)return;
+  title.style.fontSize='';
+  const size=parseFloat(getComputedStyle(title).fontSize);
+  const width=title.getBoundingClientRect().width;
+  if(width)title.style.fontSize=(size*window.innerWidth*.66/width)+'px';
+}
+function renderScene(index,animate=true){
+  current=(index+projects.length)%projects.length;
+  const p=projects[current];
+  setColor(p.color);
+  title.innerHTML=displayTitle(p.title);
+  title.setAttribute('aria-label',p.title);
+  title.classList.remove('animate');
+  fitTitle();
+  if(animate){void title.offsetWidth;title.classList.add('animate')}
+  description.textContent=p.description;
+  projectLink.href='#work/'+p.slug;
+  previewLink.href=projectLink.href;
+  previewLink.setAttribute('aria-label','View '+p.title+' project');
+  previewLink.classList.toggle('is-hidden',p.hidePreview===true);
+  if(p.preview)previewLink.querySelector('img').src=p.preview;
+  
+  document.querySelector('.scene-count').textContent=String(current+1).padStart(2,'0')+' / '+String(projects.length).padStart(2,'0');
+  document.querySelectorAll('.petal').forEach(el=>el.style.setProperty('--petal-tint',p.color));
+  if(!ReferenceRenderer.show(current))Meadow.render(current);
+}
+function showMode(next){
+  mode=next;
+  document.body.classList.remove('about-view');
+  if(next!=='showcase')ReferenceRenderer.hide();
+  intro.hidden=next!=='intro';
+  showcase.hidden=next!=='showcase';
+  reading.hidden=next!=='reading';
+  header.hidden=next==='intro';
+  document.body.classList.toggle('reading',next==='reading');
+  document.querySelector('.petals').hidden=next==='reading';
+  if(next!=='reading')window.scrollTo(0,0);
+}
+function aboutMarkup(){
+  const list=items=>'<div class="practice-list">'+items.map(item=>'<div>'+item+'</div>').join('')+'</div>';
+  const tools=['HTML, CSS, JavaScript','React','Tailwind CSS','Three.js and WebGL','Lucide icons','Photoshop','Illustrator','InDesign','Electron','Supabase','GitHub and Vercel'];
+  const services=['Visual identities','Flyers, one page and one purpose','Menus with clear hierarchy','Custom websites','Editorial layout','App interfaces','Motion and interaction'];
+  return `<div class="page-inner about-page about-layout">
+    <div class="about-column about-bio">
+      <div>
+        <h1 class="about-lead"><span class="initial">I</span> make design people actually read.</h1>
+        <p>I am Steph Krueger, a designer and developer based in Texoma, working everywhere. I build identities, flyers, menus, and websites for small businesses.</p>
+        <p>Available for select creative projects. Send me a message about your brief and timeline.</p>
+      </div>
+      <section><h2 class="list-heading">Contact</h2><div class="practice-list">
+        <a href="mailto:hello@stephkrueger.com">hello@stephkrueger.com <span>↗</span></a>
+        <a href="https://stephkrueger.gumroad.com/l/marginbloom" target="_blank" rel="noopener noreferrer">Marginbloom on Gumroad <span>↗</span></a>
+      </div></section>
+    </div>
+    <div class="about-column">
+      <section><h2 class="list-heading">Experience</h2><div class="practice-list">
+        <div>Steph Krueger Creative <span>Independent practice</span></div>
+        <a href="#work/marginbloom">Marginbloom <span>Reading journal app ↗</span></a>
+        <a href="#work/the-commonplace">The Commonplace <span>Brand &amp; website ↗</span></a>
+      </div></section>
+      <section><h2 class="list-heading">Design services</h2>${list(services)}</section>
+    </div>
+    <div class="about-column">
+      <section><h2 class="list-heading">Selected work</h2><div class="practice-list selected-work">
+        ${projects.map(p=>'<a href="#work/'+p.slug+'">'+p.title+' <span>↗</span></a>').join('')}
+      </div></section>
+      <section><h2 class="list-heading">Tools</h2>${list(tools)}</section>
+      <div class="about-notes">
+        <p>Self-initiated and fictional projects are labeled as such. No invented clients, testimonials, or results.</p>
+        <p>Meadow sound: gentle breeze and birds singing by ezwa, public domain.</p>
+      </div>
+    </div>
+  </div>
+  <a class="about-close" href="#meadow" aria-label="Close About">{ &nbsp;× close &nbsp;}</a>`;
+}
+function route(){
+  const hash=location.hash.slice(1);
+  if(hash==='content'){document.querySelector('#content').focus();return}
+  if(hash==='meadow'){
+    showMode('showcase');renderScene(current,false);
+  }else if(hash==='about'){
+    showMode('reading');setColor('#382d16');
+    document.body.classList.add('about-view');
+    if(!ReferenceRenderer.show(current))Meadow.render(current);
+    reading.innerHTML=aboutMarkup();
+    window.scrollTo(0,0);
+  }else if(hash.startsWith('work/')&&projects.some(p=>p.slug===hash.slice(5))){
+    current=projects.findIndex(p=>p.slug===hash.slice(5));
+    const p=projects[current];
+    showMode('reading');setColor('#382d16');if(!ReferenceRenderer.reading(current))Meadow.render(-1);
+    const next=projects[(current+1)%projects.length];
+    const m=p;
+    const gallery=p.gallery.map((file,i)=>{
+      const src=file;
+      return file.endsWith('.mp4')
+        ? '<video class="detail-image" autoplay muted loop playsinline preload="none" poster="'+src.replace('.mp4','.webp')+'" src="'+src+'" tabindex="0" aria-label="'+p.title+' demo '+(i+1)+'"></video>'
+        : '<img class="detail-image" loading="lazy" src="'+src+'" alt="'+p.title+' project artwork '+(i+1)+'">';
+    }).join('');
+    const detailMeta='<span class="detail-label">Project type</span><p>'+p.projectType+'</p><span class="meta-divider">✳</span><span class="detail-label">Scope</span><p>'+p.scope+'</p><span class="meta-divider">✳</span><span class="detail-label">Status</span><p>'+p.client+'</p>';
+    const detailCredit='';
+    const detailLayout=gallery?'detail-page':'detail-page text-only';
+    const galleryMarkup=gallery?'<div class="detail-gallery">'+gallery+'</div>':'';
+    reading.innerHTML='<div class="page-inner"><div class="'+detailLayout+'"><div class="detail-sidebar"><h1 aria-label="'+p.title+'">'+displayTitle(p.title)+'</h1><p class="detail-intro">'+m.text+'</p><div class="detail-meta">'+detailMeta+'</div>'+detailCredit+'</div>'+galleryMarkup+'</div><div class="page-actions"><a class="brace-button" href="#meadow"><span>Back to the meadow</span></a><a class="brace-button" href="#work/'+next.slug+'"><span>Next project</span></a></div></div>';
+    reading.querySelectorAll('video').forEach(video=>{
+      if(matchMedia('(prefers-reduced-motion: reduce)').matches)video.pause();
+      video.addEventListener('pointerenter',()=>{video.controls=true});
+      video.addEventListener('pointerleave',()=>{if(document.activeElement!==video)video.controls=false});
+      video.addEventListener('focus',()=>{video.controls=true});
+      video.addEventListener('blur',()=>{video.controls=false});
+    });
+    window.scrollTo(0,0);
+  }else{
+    showMode('intro');setColor('#eb4039');
+    if(!ReferenceRenderer.intro())Meadow.render(-1);
+  }
+}
+function advance(delta){
+  if(mode==='intro'&&delta>0){location.hash='meadow';playSound('tap');return}
+  if(mode!=='showcase')return;
+  const now=Date.now();
+  if(now-lastMove<850)return;
+  lastMove=now;renderScene(current+delta);playSound('note');
+}
+function playSound(kind){
+  if(!sound)return;
+  try{
+    audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioContext.state==='suspended')audioContext.resume();
+    const oscillator=audioContext.createOscillator(),gain=audioContext.createGain(),t=audioContext.currentTime;
+    oscillator.type='sine';oscillator.frequency.value=kind==='tap'?440:523.25+current*55;
+    gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.045,t+.025);gain.gain.exponentialRampToValueAtTime(.001,t+.35);
+    oscillator.connect(gain);gain.connect(audioContext.destination);oscillator.start(t);oscillator.stop(t+.36);
+  }catch(error){/* Sound is optional when Web Audio is unavailable. */}
+}
+function notify(message){
+  const toast=document.querySelector('.toast');
+  toast.textContent=message;toast.classList.add('visible');clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>toast.classList.remove('visible'),2600);
+}
+async function contact(){
+  const email='hello@stephkrueger.com';
+  try{await navigator.clipboard.writeText(email);notify('Email copied to clipboard')}
+  catch(error){window.location.href='mailto:'+email;notify('Opening your email app')}
+  playSound('tap');
+}
+document.querySelector('.start').addEventListener('click',()=>{location.hash='meadow';playSound('tap')});
+document.querySelector('.previous').addEventListener('click',()=>advance(-1));
+document.querySelector('.next').addEventListener('click',()=>advance(1));
+soundButton.addEventListener('click',async()=>{
+  sound=!sound;soundButton.setAttribute('aria-pressed',String(sound));
+  soundButton.setAttribute('aria-label',sound?'Mute sound':'Enable sound');
+  if(sound){
+    try{await meadowAudio.play()}
+    catch(error){
+      sound=false;soundButton.setAttribute('aria-pressed','false');
+      soundButton.setAttribute('aria-label','Enable sound');
+      notify('Meadow sound could not be played');return;
+    }
+  }else meadowAudio.pause();
+  notify(sound?'Sound on':'Sound off');
+});
+document.addEventListener('click',event=>{
+  if(event.target.closest('.contact-button'))contact();
+});
+let wheelAmount=0,wheelTimer;
+window.addEventListener('wheel',event=>{
+  if(mode==='reading')return;
   event.preventDefault();
-
-  if (!inquiryForm.reportValidity()) return;
-
-  const formData = new FormData(inquiryForm);
-  const subject = `Project inquiry from ${formData.get("name")}`;
-
-  if (!FORMSPREE_ENDPOINT) {
-    const body = [
-      `Name: ${formData.get("name")}`,
-      `Email: ${formData.get("email")}`,
-      `Project type: ${formData.get("project-type")}`,
-      `Budget: ${formData.get("budget")}`,
-      `Timeline: ${formData.get("timeline")}`,
-      "",
-      formData.get("project"),
-    ].join("\n");
-    const mailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-
-    formStatus.textContent = "Your email app is opening with your inquiry. If it doesn't open, check your browser's email settings.";
-    window.location.href = mailto;
-    return;
-  }
-
-  formData.set("subject", subject);
-  submitButton.disabled = true;
-  formStatus.textContent = "Sending your inquiry...";
-
-  try {
-    const response = await fetch(FORMSPREE_ENDPOINT, {
-      method: "POST",
-      body: formData,
-      headers: { Accept: "application/json" },
-    });
-
-    if (!response.ok) throw new Error(`Formspree responded ${response.status}`);
-
-    inquiryForm.reset();
-    formStatus.textContent = "Thank you, it is on its way. I will be in touch within two business days.";
-  } catch (error) {
-    // Keep the visitor's words in the form and give them a direct route.
-    formStatus.textContent = `That did not send. Please email me directly at ${CONTACT_EMAIL} and I will pick it up from there.`;
-  } finally {
-    submitButton.disabled = false;
-  }
+  wheelAmount+=event.deltaY||event.deltaX;
+  clearTimeout(wheelTimer);wheelTimer=setTimeout(()=>{wheelAmount=0},140);
+  if(Math.abs(wheelAmount)>38){advance(wheelAmount>0?1:-1);wheelAmount=0}
+},{passive:false});
+window.addEventListener('keydown',event=>{
+  if(mode==='reading'||event.target.closest('input,textarea,select'))return;
+  if(event.key===' '&&event.target.closest('a,button'))return;
+  if(['ArrowDown','ArrowRight','PageDown',' '].includes(event.key)){event.preventDefault();advance(1)}
+  if(['ArrowUp','ArrowLeft','PageUp'].includes(event.key)){event.preventDefault();advance(-1)}
+  if(event.key==='Escape')location.hash=mode==='showcase'?'':'meadow';
 });
-
-// Reveal sections as they enter the viewport.
-const revealObserver = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add("is-visible");
-      revealObserver.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.12 });
-document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
-
-// Highlight the nav item for the section currently in view.
-const navLinks = document.querySelectorAll(".main-nav a");
-const sectionObserver = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (!entry.isIntersecting) return;
-    navLinks.forEach((link) => {
-      if (link.getAttribute("href") === `#${entry.target.id}`) {
-        link.setAttribute("aria-current", "true");
-      } else {
-        link.removeAttribute("aria-current");
-      }
-    });
-  });
-}, { rootMargin: "-40% 0px -55% 0px" });
-["work", "about", "contact"].forEach((id) => {
-  const section = document.getElementById(id);
-  if (section) sectionObserver.observe(section);
+window.addEventListener('touchstart',event=>{
+  const touch=event.changedTouches[0];
+  touchStart={x:touch.clientX,y:touch.clientY};
+},{passive:true});
+window.addEventListener('touchend',event=>{
+  if(touchStart===null||mode==='reading')return;
+  const touch=event.changedTouches[0],dx=touchStart.x-touch.clientX,dy=touchStart.y-touch.clientY;
+  const delta=Math.abs(dx)>Math.abs(dy)?dx:dy;
+  if(Math.abs(delta)>45)advance(delta>0?1:-1);
+  touchStart=null;
+},{passive:true});
+window.addEventListener('pointerdown',event=>{
+  if(mode!=='showcase'||event.pointerType==='touch'||event.button!==0||event.target.closest('a,button'))return;
+  dragStart={x:event.clientX,time:performance.now()};
 });
-
-// Lightbox for the flyer concepts.
-const lightbox = document.querySelector("#lightbox");
-const lightboxImage = document.querySelector("#lightbox-image");
-const lightboxTitle = document.querySelector("#lightbox-title");
-document.querySelectorAll("[data-lightbox]").forEach((link) => {
-  link.addEventListener("click", (event) => {
-    event.preventDefault();
-    const img = link.querySelector("img");
-    lightboxImage.src = link.getAttribute("href");
-    lightboxImage.alt = img ? img.alt : "";
-    lightboxTitle.textContent = link.dataset.title || "";
-    lightbox.showModal();
-  });
+window.addEventListener('pointermove',event=>{
+  if(!dragStart)return;
+  ReferenceRenderer.pull(Math.tanh((event.clientX-dragStart.x)/(innerWidth*.35)));
 });
-lightbox.querySelector(".lightbox-close").addEventListener("click", () => lightbox.close());
-lightbox.querySelector(".lightbox-cta").addEventListener("click", () => lightbox.close());
-lightbox.addEventListener("click", (event) => {
-  if (event.target === lightbox) lightbox.close();
+window.addEventListener('pointerup',event=>{
+  if(!dragStart)return;
+  const dx=event.clientX-dragStart.x,elapsed=Math.max(1,performance.now()-dragStart.time);
+  dragStart=null;ReferenceRenderer.pull(0);
+  if(Math.abs(dx)>innerWidth*.14||(Math.abs(dx)>30&&Math.abs(dx)/elapsed>.6))advance(dx<0?1:-1);
 });
-
-
-// A little sparkle trail, because whimsy. (Desktop pointers only.)
-if (matchMedia("(pointer: fine)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  let lastSparkle = 0;
-  const sparkles = ["✦", "✧", "❀", "·"];
-  addEventListener("pointermove", (event) => {
-    const now = performance.now();
-    if (now - lastSparkle < 90) return;
-    lastSparkle = now;
-    const sparkle = document.createElement("span");
-    sparkle.className = "sparkle";
-    sparkle.textContent = sparkles[Math.floor(Math.random() * sparkles.length)];
-    sparkle.style.left = `${event.clientX + (Math.random() * 18 - 9)}px`;
-    sparkle.style.top = `${event.clientY + (Math.random() * 18 - 9)}px`;
-    sparkle.style.fontSize = `${10 + Math.random() * 10}px`;
-    document.body.appendChild(sparkle);
-    setTimeout(() => sparkle.remove(), 1000);
-  });
+window.addEventListener('pointercancel',()=>{dragStart=null;ReferenceRenderer.pull(0)});
+window.addEventListener('pointermove',event=>{
+  if(event.pointerType!=='mouse')return;
+  cursor.style.left=event.clientX+'px';cursor.style.top=event.clientY+'px';
+  cursor.classList.toggle('over',Boolean(event.target.closest('a,button')));
+});
+document.documentElement.addEventListener('pointerleave',()=>{cursor.style.left='-100px'});
+window.addEventListener('resize',()=>{
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(()=>{fitTitle();Meadow.render(mode==='showcase'?current:-1)},180);
+});
+window.addEventListener('hashchange',route);
+const petals=document.querySelector('.petals');
+for(let i=0;i<18;i++){
+  const el=document.createElement('i');el.className='petal';
+  el.style.left=((i*37+11)%100)+'%';
+  el.style.setProperty('--size',(5+(i*7)%18)+'px');
+  el.style.setProperty('--duration',(10+(i*3)%13)+'s');
+  el.style.setProperty('--delay',(-((i*13)%23))+'s');
+  petals.appendChild(el);
 }
-
-
-// Ambient petal rain with visibility & scroll awareness (Staff Room approved).
-if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  const canvas = document.querySelector("#petal-canvas");
-  const ctx = canvas.getContext("2d");
-  let petals = [];
-  let isAnimating = false;
-  let animationFrameId = null;
-  const petalColors = ["rgba(216,194,195,.75)", "rgba(201,154,160,.65)", "rgba(243,210,122,.55)", "rgba(255,248,231,.8)"];
-  function sizeCanvas() { canvas.width = innerWidth; canvas.height = innerHeight; }
-  sizeCanvas(); addEventListener("resize", sizeCanvas);
-  function spawnPetal(anywhere = false) {
-    return { x: Math.random() * innerWidth, y: anywhere ? Math.random() * innerHeight : -20,
-      r: 3 + Math.random() * 6, speed: .45 + Math.random() * 1.05,
-      sway: Math.random() * Math.PI * 2, spin: (Math.random() - .5) * .04,
-      color: petalColors[Math.floor(Math.random() * petalColors.length)] };
-  }
-  for (let i = 0; i < 42; i++) petals.push(spawnPetal(true));
-  function drawPetals() {
-    if (!isAnimating || document.hidden) { animationFrameId = null; return; }
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    petals = petals.map((p) => {
-      p.y += p.speed; p.sway += .012; p.x += Math.sin(p.sway) * .7;
-      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.sway);
-      ctx.fillStyle = p.color; ctx.beginPath();
-      ctx.ellipse(0, 0, p.r, p.r * .55, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-      return p.y > innerHeight + 24 ? spawnPetal() : p;
-    });
-    animationFrameId = requestAnimationFrame(drawPetals);
-  }
-  function startAnimation() {
-    if (isAnimating && !animationFrameId && !document.hidden) {
-      animationFrameId = requestAnimationFrame(drawPetals);
-    }
-  }
-  const heroSection = document.querySelector(".hero");
-  if (heroSection) {
-    const heroObserver = new IntersectionObserver((entries) => {
-      isAnimating = entries[0].isIntersecting;
-      if (isAnimating) startAnimation();
-      else if (animationFrameId) { cancelAnimationFrame(animationFrameId); animationFrameId = null; }
-    }, { threshold: 0 });
-    heroObserver.observe(heroSection);
-  } else { isAnimating = true; startAnimation(); }
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && isAnimating) startAnimation();
-  });
-}
+outlineFlower();
+route();
