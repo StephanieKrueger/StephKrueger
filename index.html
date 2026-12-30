@@ -30,7 +30,7 @@
     <nav aria-label="Main navigation">
       <a href="#meadow">home</a><span data-lucide="asterisk" aria-hidden="true"></span>
       <a href="#about">about</a><span data-lucide="asterisk" aria-hidden="true"></span>
-      <button class="contact-button" type="button">contact</button><span data-lucide="asterisk" aria-hidden="true"></span>
+      <a href="#contact">contact</a><span data-lucide="asterisk" aria-hidden="true"></span>
       <button class="sound-button" type="button" aria-label="Enable sound" aria-pressed="false">
         <span data-lucide="volume-x" aria-hidden="true"></span>
       </button>
@@ -65,6 +65,37 @@
     </section>
     <section class="reading-page" hidden></section>
   </main>
+  <dialog class="contact-dialog" aria-labelledby="contact-title">
+    <div class="contact-dialog-inner">
+      <button class="contact-close" type="button" aria-label="Close contact form" data-lucide="x"></button>
+      <p class="contact-eyebrow">Project inquiries</p>
+      <h2 id="contact-title"><span class="initial">L</span>et’s talk.</h2>
+      <p class="contact-intro">Tell me a little about your project, and I’ll be in touch.</p>
+      <form class="contact-form" action="https://formspree.io/f/xwlbropp" method="post">
+        <div class="contact-fields">
+          <label>Your name<input name="name" autocomplete="name" required maxlength="120"></label>
+          <label>Email address<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+          <label class="contact-full">Project type
+            <select name="project_type" required>
+              <option value="">Select a project type</option>
+              <option>Visual identity</option><option>Flyer or menu</option><option>Website</option>
+              <option>App interface</option><option>Other</option>
+            </select>
+          </label>
+          <label>Budget <span>(optional)</span><input name="budget" maxlength="100" placeholder="Your estimate"></label>
+          <label>Timeline <span>(optional)</span><input name="timeline" maxlength="100" placeholder="Your target date"></label>
+          <label class="contact-full">Tell me about it<textarea name="message" rows="4" required maxlength="5000"></textarea></label>
+        </div>
+        <input type="text" name="_gotcha" hidden tabindex="-1" autocomplete="off">
+        <div class="contact-actions">
+          <button class="brace-button" type="submit"><span>Send inquiry</span> <span data-lucide="arrow-up-right" aria-hidden="true"></span></button>
+          <a href="privacy.html" target="_blank" rel="noopener noreferrer">Privacy</a>
+        </div>
+        <p class="contact-status" role="status" aria-live="polite"></p>
+      </form>
+      <p class="contact-email">Or email <a href="mailto:hello@stephkrueger.com">hello@stephkrueger.com</a></p>
+    </div>
+  </dialog>
   <div class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

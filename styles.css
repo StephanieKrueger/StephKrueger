@@ -213,3 +213,41 @@ svg.lucide{display:inline-block;width:1em;height:1em;vertical-align:-.15em;flex-
 .scene-arrow{border:1px solid currentColor;border-radius:50%}
 .scene-arrow svg.lucide,.sound-button svg.lucide{width:22px;height:22px}
 .about-close svg.lucide,.meta-divider svg.lucide{vertical-align:middle}
+
+/* Contact form */
+body:has(.contact-dialog[open]){overflow:hidden}
+.contact-dialog{
+  position:fixed;inset:0;margin:auto;width:min(580px,calc(100% - 32px));
+  max-width:none;max-height:calc(100dvh - 32px);overflow:auto;
+  color:var(--ink);background:rgba(250,238,232,.97);
+  border:1px solid rgba(255,255,255,.7);border-radius:24px;padding:0;
+  box-shadow:0 20px 70px rgba(56,35,25,.22);
+}
+.contact-dialog::backdrop{background:rgba(56,40,32,.3);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.contact-dialog-inner{position:relative;padding:clamp(22px,4vw,38px)}
+.contact-dialog,.contact-dialog *{cursor:auto}
+.contact-dialog button,.contact-dialog a,.contact-dialog select{cursor:pointer}
+.contact-close{position:absolute;top:20px;right:20px;width:36px;height:36px;border:1px solid #382d1633;border-radius:50%;display:grid;place-items:center}
+.contact-close svg{width:18px;height:18px}
+.contact-eyebrow,.contact-intro,.contact-email,.contact-status{margin:0}
+.contact-eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
+.contact-dialog h2{font:400 clamp(42px,7vw,64px)/1 var(--display);letter-spacing:-.04em;margin:8px 0 10px}
+.contact-dialog h2 .initial{font-size:1.15em;line-height:.7}
+.contact-intro{font-size:16px;line-height:1.45;margin-bottom:24px}
+.contact-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.contact-fields label{display:block;font-size:14px;font-weight:500}
+.contact-fields label span{opacity:.65;font-size:12px}
+.contact-full{grid-column:1/-1}
+.contact-fields input,.contact-fields select,.contact-fields textarea{
+  display:block;width:100%;min-width:0;margin-top:5px;padding:9px 11px;
+  border:1px solid #382d1638;border-radius:9px;background:#fffaf3ad;
+  color:var(--ink);font:400 16px/1.35 var(--sans);
+}
+.contact-fields textarea{resize:vertical;min-height:90px}
+.contact-fields :focus-visible{outline:2px solid #a63d2a;outline-offset:2px}
+.contact-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px}
+.contact-actions button:disabled{opacity:.55;cursor:wait}
+.contact-actions a,.contact-email a{text-decoration:underline;text-underline-offset:3px}
+.contact-status{font-size:14px;line-height:1.4;margin-top:8px}
+.contact-email{font-size:14px;margin-top:12px}
+@media(max-width:480px){.contact-fields{grid-template-columns:1fr}.contact-dialog-inner{padding:22px}.contact-close{top:14px;right:14px}}
