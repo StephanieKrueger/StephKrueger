@@ -6,10 +6,11 @@
   <meta name="theme-color" content="#f1dce0">
   <meta name="description" content="Steph Krueger Creative — an interactive creative portfolio.">
   <title>Steph Krueger Creative</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='25' font-size='26' fill='%23e83d36'%3E✿%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/reference/fonts.css">
+  <link rel="icon" href="assets/lucide/flower.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/brand-fonts/fonts.css">
   <link rel="stylesheet" href="styles.css">
   <script src="assets/reference/scene-bundle.js" defer></script>
+  <script src="assets/lucide/icons.js" defer></script>
   <script src="portfolio-projects.js" defer></script>
   <script src="reference-renderer.js" defer></script>
   <script src="meadow.js" defer></script>
@@ -23,14 +24,14 @@
   <div class="cursor" aria-hidden="true"></div>
   <header class="site-header" hidden>
     <p class="header-status">Available for select projects</p>
-    <a class="header-back" href="#meadow">Back to the meadow</a>
-    <a class="brand" href="#meadow" aria-label="Steph Krueger Creative"><span class="brand-initial">S</span>teph <span class="brand-initial">K</span>rueger <span class="brand-star" aria-hidden="true">✳</span><span class="brand-initial"> C</span>reative</a>
+    <a class="header-back" href="#meadow"><span data-lucide="arrow-left" aria-hidden="true"></span> Back to the meadow</a>
+    <a class="brand" href="#meadow" aria-label="Steph Krueger Creative"><span class="brand-initial">S</span>teph <span class="brand-initial">K</span>rueger <span class="brand-star" data-lucide="asterisk" aria-hidden="true"></span><span class="brand-initial"> C</span>reative</a>
     <nav aria-label="Main navigation">
-      <a href="#meadow">home</a><span aria-hidden="true">✳</span>
-      <a href="#about">about</a><span aria-hidden="true">✳</span>
-      <button class="contact-button" type="button">contact</button><span aria-hidden="true">✳</span>
+      <a href="#meadow">home</a><span data-lucide="asterisk" aria-hidden="true"></span>
+      <a href="#about">about</a><span data-lucide="asterisk" aria-hidden="true"></span>
+      <button class="contact-button" type="button">contact</button><span data-lucide="asterisk" aria-hidden="true"></span>
       <button class="sound-button" type="button" aria-label="Enable sound" aria-pressed="false">
-        <svg viewBox="0 0 30 20" aria-hidden="true"><path d="M2 10 Q8 0 15 10 T28 10"/></svg>
+        <span data-lucide="volume-x" aria-hidden="true"></span>
       </button>
     </nav>
   </header>
@@ -38,7 +39,7 @@
     <section class="screen intro" aria-labelledby="intro-title">
       <div class="intro-lockup">
         <h1 class="display" id="intro-title" aria-label="Steph Krueger Creative"><span class="script">S</span>teph <span class="script">K</span>rueger</h1>
-        <p class="intro-subtitle">Creative <span aria-hidden="true">✳</span> Design &amp; Development</p>
+        <p class="intro-subtitle">Creative <span data-lucide="asterisk" aria-hidden="true"></span> Design &amp; Development</p>
       </div>
       <button class="brace-button start" type="button"><span>Start exploring</span></button>
     </section>
@@ -48,13 +49,13 @@
       </div>
       <div class="project-bottom">
         <p class="project-description"></p>
-        <a class="brace-button project-link" href="#work/chicken-sandwich"><span>View project <span aria-hidden="true">↗</span></span></a>
+        <a class="brace-button project-link" href="#work/chicken-sandwich"><span>View project <span data-lucide="arrow-up-right" aria-hidden="true"></span></span></a>
       </div>
       <button class="scene-arrow previous" type="button" aria-label="Previous project">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><path class="flower-outline"/><path class="chevron" d="M27 16l-8 8 8 8"/></svg>
+        <span data-lucide="chevron-left" aria-hidden="true"></span>
       </button>
       <button class="scene-arrow next" type="button" aria-label="Next project">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><path class="flower-outline"/><path class="chevron" d="M21 16l8 8-8 8"/></svg>
+        <span data-lucide="chevron-right" aria-hidden="true"></span>
       </button>
       <div class="scene-count" aria-hidden="true"></div>
       <a class="project-preview" href="#work/chicken-sandwich" aria-label="View Chicken Sandwich project">

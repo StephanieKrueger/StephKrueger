@@ -10,10 +10,12 @@ Use the start button, mouse wheel, arrow keys, touch swipes, or the on-screen ar
 
 ## Content and assets
 
-The reference’s WebGPU scene is bundled from the public `_astro` runtime under `assets/reference/runtime`. It provides the animated 3D flowers, meadow, lighting, and cinematic introduction. Browsers without a WebGPU adapter use the 2D fallback in `meadow.js`. The scene bundle and embedded fonts can be rebuilt with `node tools/build-reference.cjs`.
+The WebGPU scene is bundled from the runtime under `assets/reference/runtime`. It provides the animated 3D flowers, meadow, lighting, and cinematic introduction. Browsers without a WebGPU adapter use the 2D fallback in `meadow.js`.
+
+Cormorant Garamond, Pinyon Script, and Jost are bundled locally under `assets/brand-fonts`, with their SIL Open Font Licenses. Interface icons are Lucide SVGs under `assets/lucide`, with the ISC license. Run `npm ci` followed by `npm run build:assets` to rebuild the font, icon, and scene assets.
 
 The meadow uses the scene's procedural flowers. The separate Blender peony files remain in the project for future use and are not loaded by the portfolio.
 
-Project content is configured in `portfolio-projects.js`, with artwork under `assets/steph-projects`. These nine projects were imported from Steph's portfolio ZIP. To repeat the import, run `python tools/import-portfolio.py path/to/StephKrueger-main.zip`. The importer reads the project copy and images without running the ZIP's scripts. The reference runtime and fonts remain under `assets/reference`. Confirm permission to publish those resources.
+Project content is configured in `portfolio-projects.js`, with artwork under `assets/steph-projects`. These nine projects were imported from Steph's portfolio ZIP. To repeat the import, run `python tools/import-portfolio.py path/to/StephKrueger-main.zip`. The importer reads the project copy and images without running the ZIP's scripts. Confirm permission to publish the reused scene runtime.
 
 The contact action copies `hello@stephkrueger.com`, the address in the imported portfolio. Update the `email` value in `contact()` in `script.js` if needed.

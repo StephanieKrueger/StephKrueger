@@ -1,4 +1,4 @@
-:root{color-scheme:light;--ink:#382d16;--accent:#eb4039;--paper:#f1dce0;--sans:Satoshi,Arial,sans-serif;--display:Editorial,Georgia,serif}
+:root{color-scheme:light;--ink:#382d16;--accent:#eb4039;--paper:#f1dce0;--sans:"Jost",Arial,sans-serif;--display:"Cormorant Garamond",Georgia,serif;--script:"Pinyon Script",cursive}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--paper)}
 body{color:var(--ink);font:500 15px/1.45 var(--sans);overflow:hidden}
@@ -41,9 +41,9 @@ button:focus-visible,a:focus-visible{outline:2px solid currentColor;outline-offs
 .screen{position:relative;z-index:2;width:100%;height:100vh;height:100svh}
 .intro{color:var(--accent)}
 .intro-lockup{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);width:max-content;max-width:94%;text-align:center}
-.display{font-family:var(--display);font-weight:200;line-height:.85;letter-spacing:-.065em;margin:0}
+.display{font-family:var(--display);font-weight:400;line-height:.85;letter-spacing:-.065em;margin:0}
 .intro h1{font-size:clamp(58px,14.2vw,250px);white-space:nowrap;padding:0 .15em .17em 0}
-.script,.initial{font-family:Mea,Georgia,serif;font-weight:400;letter-spacing:0;display:inline-block}
+.script,.initial{font-family:var(--script);font-weight:400;letter-spacing:0;display:inline-block}
 .intro .script{font-size:1.22em;line-height:.65;margin-right:.025em}
 .intro-subtitle{font-size:14px;line-height:1.2;text-transform:uppercase;text-align:right;margin:0 3% 0 0;letter-spacing:-.02em}
 .intro-subtitle span{margin:0 5px;font-size:11px}
@@ -70,7 +70,7 @@ button:focus-visible,a:focus-visible{outline:2px solid currentColor;outline-offs
 .project-preview{display:none}
 .reading-page{position:relative;z-index:2;padding:100px max(20px,calc((100vw - 1440px)/2)) 70px;min-height:100vh;background:rgba(246,226,229,.66)}
 .reading-page .page-inner{max-width:1200px;margin:auto}
-.reading-page h1{font:200 clamp(70px,11vw,145px)/.95 var(--display);letter-spacing:-.04em;margin:0 0 25px}
+.reading-page h1{font:400 clamp(70px,11vw,145px)/.95 var(--display);letter-spacing:-.04em;margin:0 0 25px}
 .reading-page h1 .initial{font-size:1.15em;line-height:.7}
 .reading-page p{max-width:720px;font-size:17px;line-height:1.55}
 .reading-page .detail-grid{display:grid;grid-template-columns:2fr 1fr;gap:40px;align-items:start;margin:28px 0 45px}
@@ -162,7 +162,7 @@ button:focus-visible,a:focus-visible{outline:2px solid currentColor;outline-offs
 .about-view .page-inner.about-layout{max-width:1440px;grid-template-columns:1.25fr 1fr 1fr;gap:5.3%;min-height:calc(100vh - 220px)}
 .about-view .about-column{gap:42px}
 .about-view .about-bio{justify-content:space-between;align-self:start;min-height:min(650px,calc(100vh - 180px))}
-.about-view .about-lead{font:200 clamp(38px,3.5vw,60px)/1.12 var(--display);letter-spacing:-.035em;margin:0 0 26px}
+.about-view .about-lead{font:400 clamp(38px,3.5vw,60px)/1.12 var(--display);letter-spacing:-.035em;margin:0 0 26px}
 .about-view .about-lead .initial{font-size:1.2em;line-height:.7}
 .about-view .about-bio p{font-size:15px;line-height:1.55;max-width:365px;margin:0 0 18px}
 .about-view .list-heading{font-size:13px;font-weight:700;letter-spacing:.075em;opacity:.6;margin:0 0 15px}
@@ -173,8 +173,8 @@ button:focus-visible,a:focus-visible{outline:2px solid currentColor;outline-offs
 .about-notes p{font-size:13px;line-height:1.5;opacity:.75;margin:0 0 12px}
 .about-close{position:fixed;z-index:8;right:15px;top:14px;border:1px solid rgba(56,45,22,.2);border-radius:30px;background:#fff9ef;padding:13px 18px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 6px 20px #49332520}
 .about-view .site-header{padding-inline:max(40px,calc((100vw - 1440px)/2))}
-.about-view .brand{font:200 clamp(20px,1.7vw,30px)/1 var(--display);text-transform:none;letter-spacing:-.04em;white-space:nowrap}
-.about-view .brand-initial{font:400 1.18em/.7 var(--script,Mea,Georgia,serif)}
+.about-view .brand{font:400 clamp(20px,1.7vw,30px)/1 var(--display);text-transform:none;letter-spacing:-.04em;white-space:nowrap}
+.about-view .brand-initial{font:400 1.18em/.7 var(--script)}
 .about-view .brand-star{display:none}
 @media(min-width:1100px){.about-view .site-header{display:flex;justify-content:space-between;padding-right:max(150px,calc((100vw - 1440px)/2))}.about-view .site-header .brand{position:fixed;left:50vw;top:50px;transform:translate(-50%,-50%)}.about-view .site-header nav{margin-left:auto}}
 @media(min-width:768px) and (max-width:1099px){.about-view .page-inner.about-layout{grid-template-columns:1fr 1fr;gap:40px}.about-view .about-bio{grid-column:1/-1;flex-direction:row;align-items:start}.about-view .about-bio>div{max-width:55%}}
@@ -207,3 +207,9 @@ button:focus-visible,a:focus-visible{outline:2px solid currentColor;outline-offs
 @media(min-width:768px){.project-bottom{width:clamp(265px,21vw,320px)}}
 @media(max-width:767px){.project-bottom{width:min(300px,72%);padding:13px 15px;bottom:4%}.project-bottom .project-description{font-size:13px;margin-bottom:12px}}
 @supports not (backdrop-filter:blur(1px)){.project-bottom{background:rgba(250,245,232,.94)}}
+
+/* Every interface icon is an SVG from Lucide. */
+svg.lucide{display:inline-block;width:1em;height:1em;vertical-align:-.15em;flex-shrink:0}
+.scene-arrow{border:1px solid currentColor;border-radius:50%}
+.scene-arrow svg.lucide,.sound-button svg.lucide{width:22px;height:22px}
+.about-close svg.lucide,.meta-divider svg.lucide{vertical-align:middle}

@@ -69,7 +69,7 @@ const ReferenceRenderer = (() => {
     if (!navigator.gpu || !window.ReferenceMeadow) throw new Error('WebGPU unavailable');
     const adapter = await navigator.gpu.requestAdapter({powerPreference:'high-performance'});
     if (!adapter) throw new Error('No WebGPU adapter');
-    await document.fonts.load('200 100px "PP Editorial New"', 'Aa');
+    await document.fonts.load('400 100px "Steph Display"', 'Aa');
     const instance = new ReferenceMeadow.Scene(document.querySelector('#reference-scene'), {
       intro:false, tier:'medium', adapter, slug:target
     });

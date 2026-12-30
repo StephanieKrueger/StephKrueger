@@ -1,0 +1,13 @@
+{
+  "name": "steph-krueger-creative",
+  "private": true,
+  "scripts": {
+    "build:assets": "node tools/build-brand-assets.cjs && node tools/build-reference.cjs"
+  },
+  "devDependencies": {
+    "@fontsource/cormorant-garamond": "^6.0.1",
+    "@fontsource/jost": "^6.0.0",
+    "@fontsource/pinyon-script": "^6.0.1",
+    "lucide-static": "^1.96.0"
+  }
+}

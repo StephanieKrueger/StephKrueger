@@ -20,15 +20,6 @@ function displayTitle(text){
   return words.map((word,i)=>i===0||/^[A-Z]/.test(word)
     ? '<span class="initial">'+word[0]+'</span>'+word.slice(1) : word).join(' ');
 }
-function outlineFlower(){
-  const points=[];
-  for(let i=0;i<=240;i++){
-    const a=i/240*Math.PI*2-Math.PI/2;
-    const r=20+1.6*Math.cos(a*12);
-    points.push((i?'L':'M')+(24+Math.cos(a)*r).toFixed(2)+' '+(24+Math.sin(a)*r).toFixed(2));
-  }
-  document.querySelectorAll('.flower-outline').forEach(p=>p.setAttribute('d',points.join(' ')+'Z'));
-}
 function setColor(color){
   document.documentElement.style.setProperty('--accent',color);
 }
@@ -83,21 +74,21 @@ function aboutMarkup(){
         <p>Available for select creative projects. Send me a message about your brief and timeline.</p>
       </div>
       <section><h2 class="list-heading">Contact</h2><div class="practice-list">
-        <a href="mailto:hello@stephkrueger.com">hello@stephkrueger.com <span>↗</span></a>
-        <a href="https://stephkrueger.gumroad.com/l/marginbloom" target="_blank" rel="noopener noreferrer">Marginbloom on Gumroad <span>↗</span></a>
+        <a href="mailto:hello@stephkrueger.com">hello@stephkrueger.com <span aria-hidden="true">${lucideIcon('arrow-up-right')}</span></a>
+        <a href="https://stephkrueger.gumroad.com/l/marginbloom" target="_blank" rel="noopener noreferrer">Marginbloom on Gumroad <span aria-hidden="true">${lucideIcon('arrow-up-right')}</span></a>
       </div></section>
     </div>
     <div class="about-column">
       <section><h2 class="list-heading">Experience</h2><div class="practice-list">
         <div>Steph Krueger Creative <span>Independent practice</span></div>
-        <a href="#work/marginbloom">Marginbloom <span>Reading journal app ↗</span></a>
-        <a href="#work/the-commonplace">The Commonplace <span>Brand &amp; website ↗</span></a>
+        <a href="#work/marginbloom">Marginbloom <span>Reading journal app ${lucideIcon('arrow-up-right')}</span></a>
+        <a href="#work/the-commonplace">The Commonplace <span>Brand &amp; website ${lucideIcon('arrow-up-right')}</span></a>
       </div></section>
       <section><h2 class="list-heading">Design services</h2>${list(services)}</section>
     </div>
     <div class="about-column">
       <section><h2 class="list-heading">Selected work</h2><div class="practice-list selected-work">
-        ${projects.map(p=>'<a href="#work/'+p.slug+'">'+p.title+' <span>↗</span></a>').join('')}
+        ${projects.map(p=>'<a href="#work/'+p.slug+'">'+p.title+' <span aria-hidden="true">'+lucideIcon('arrow-up-right')+'</span></a>').join('')}
       </div></section>
       <section><h2 class="list-heading">Tools</h2>${list(tools)}</section>
       <div class="about-notes">
@@ -106,7 +97,7 @@ function aboutMarkup(){
       </div>
     </div>
   </div>
-  <a class="about-close" href="#meadow" aria-label="Close About">{ &nbsp;× close &nbsp;}</a>`;
+  <a class="about-close" href="#meadow" aria-label="Close About">{ &nbsp;${lucideIcon('x')} close &nbsp;}</a>`;
 }
 function route(){
   const hash=location.hash.slice(1);
@@ -131,7 +122,8 @@ function route(){
         ? '<video class="detail-image" autoplay muted loop playsinline preload="none" poster="'+src.replace('.mp4','.webp')+'" src="'+src+'" tabindex="0" aria-label="'+p.title+' demo '+(i+1)+'"></video>'
         : '<img class="detail-image" loading="lazy" src="'+src+'" alt="'+p.title+' project artwork '+(i+1)+'">';
     }).join('');
-    const detailMeta='<span class="detail-label">Project type</span><p>'+p.projectType+'</p><span class="meta-divider">✳</span><span class="detail-label">Scope</span><p>'+p.scope+'</p><span class="meta-divider">✳</span><span class="detail-label">Status</span><p>'+p.client+'</p>';
+    const divider='<span class="meta-divider" aria-hidden="true">'+lucideIcon('asterisk')+'</span>';
+    const detailMeta='<span class="detail-label">Project type</span><p>'+p.projectType+'</p>'+divider+'<span class="detail-label">Scope</span><p>'+p.scope+'</p>'+divider+'<span class="detail-label">Status</span><p>'+p.client+'</p>';
     const detailCredit='';
     const detailLayout=gallery?'detail-page':'detail-page text-only';
     const galleryMarkup=gallery?'<div class="detail-gallery">'+gallery+'</div>':'';
@@ -184,11 +176,13 @@ document.querySelector('.next').addEventListener('click',()=>advance(1));
 soundButton.addEventListener('click',async()=>{
   sound=!sound;soundButton.setAttribute('aria-pressed',String(sound));
   soundButton.setAttribute('aria-label',sound?'Mute sound':'Enable sound');
+  soundButton.innerHTML=lucideIcon(sound?'volume-2':'volume-x');
   if(sound){
     try{await meadowAudio.play()}
     catch(error){
       sound=false;soundButton.setAttribute('aria-pressed','false');
       soundButton.setAttribute('aria-label','Enable sound');
+      soundButton.innerHTML=lucideIcon('volume-x');
       notify('Meadow sound could not be played');return;
     }
   }else meadowAudio.pause();
@@ -258,5 +252,4 @@ for(let i=0;i<18;i++){
   el.style.setProperty('--delay',(-((i*13)%23))+'s');
   petals.appendChild(el);
 }
-outlineFlower();
 route();
