@@ -66,6 +66,9 @@ const ReferenceRenderer = (() => {
     root.dataset.renderer = 'webgpu';
   }
   async function initialize() {
+    if (new URLSearchParams(location.search).get('renderer') === 'canvas') {
+      throw new Error('Canvas renderer requested');
+    }
     if (!navigator.gpu || !window.ReferenceMeadow) throw new Error('WebGPU unavailable');
     const adapter = await navigator.gpu.requestAdapter({powerPreference:'high-performance'});
     if (!adapter) throw new Error('No WebGPU adapter');
@@ -74,13 +77,16 @@ const ReferenceRenderer = (() => {
       intro:false, tier:'medium', adapter, slug:target
     });
     const templates = instance.projects;
-    const flowerStyles = [0, 3, 4, 0, 2, 1, 2, 4, 0];
-    instance.projects = projects.map((project, index) => ({
-      ...templates[flowerStyles[index] % templates.length],
-      slug: project.slug,
-      title: project.title,
-      pop: project.color
-    }));
+    instance.projects = projects.map(project => {
+      const flower = flowerDesigns[project.slug];
+      return {
+        ...templates[flower.base],
+        ...flower.scene,
+        slug: project.slug,
+        title: project.title,
+        pop: project.color
+      };
+    });
     instance.settings.intro.name = 'Steph Krueger';
     instance.settings.intro.color = '#e92d20';
     await instance.init();

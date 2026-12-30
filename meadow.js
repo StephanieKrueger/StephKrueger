@@ -125,18 +125,18 @@ const Meadow = (() => {
       ctx.fillStyle=i%2?'#657637':'#53622f';ctx.fill();
     }
   }
-  function makePetal(p,variant){
+  function makePetal(p,variant,shape={}){
     const tile=document.createElement('canvas');tile.width=160;tile.height=240;
     const c=tile.getContext('2d'),image=c.createImageData(tile.width,tile.height);
     const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
     const base=rgb(p.petal),light=rgb(p.edge),dark=rgb(p.dark);
     for(let py=0;py<240;py++){
       const t=(239-py)/239;
-      const breadth=Math.pow(Math.max(0,Math.sin(Math.PI*t)),.55)*(.55+.6*t);
-      const bend=Math.sin(t*Math.PI)*(variant-1)*.14;
+      const breadth=Math.pow(Math.max(0,Math.sin(Math.PI*t)),shape.tipShape||.55)*(.55+.6*t);
+      const bend=Math.sin(t*Math.PI)*(variant-1)*.14+(shape.curl||0)*t*t*.22;
       for(let px=0;px<160;px++){
         const u=(px-79.5)/75-bend;
-        const edge=breadth*(1+.035*Math.sin(t*25+variant));
+        const edge=breadth*(1+(.025+(shape.ruffle||0)*.45)*Math.sin(t*25+variant));
         const q=u/Math.max(.001,edge);
         if(Math.abs(q)>=1)continue;
         const rim=Math.min(1,(1-Math.abs(q))*22,t*32,(1-t)*40);
@@ -161,58 +161,63 @@ const Meadow = (() => {
     ctx.drawImage(textures[Math.floor(random()*textures.length)],-breadth*1.25,-length,breadth*2.5,length);
     ctx.restore();
   }
-  function flower(p,index){
-    const x=width*(index===1?.57:.52), y=height*.36;
-    const r=Math.min(width*.32,height*.32);
+  function flower(p,design){
+    const x=width*.52,y=height*.36,r=Math.min(width*.32,height*.32);
     stem(p,x,y,r);
     ctx.save();ctx.translate(x,y);
-    if(index===2){ctx.scale(1.1,.86);ctx.rotate(-.15)}
-    else if(index===1){ctx.scale(1.02,1.02);ctx.rotate(.18)}
-    else if(index===4){ctx.scale(.83,1.12)}
-    else {ctx.scale(1.12,.94)}
-    const daisy=index===2;
-    if(daisy||index===3){
-      ctx.scale(1,.62);
-      const count=daisy?22:7;
-      for(let i=0;i<count;i++){
-        petal(p,0,0,r*(.88+random()*.16),r*(daisy?.105:.42),i/count*Math.PI*2,.88);
+    function draw(length,breadth,angle,alpha=.88,dy=0){
+      petal(p,0,dy,r*length,r*breadth/2.25,angle,alpha);
+    }
+    if(design.mode==='cup'){
+      design.layers.forEach(([count,length,breadth],layer)=>{
+        const spread=design.name==='Tulip'?.92:1.3;
+        for(let i=0;i<count;i++){
+          const angle=count===1?0:-spread+2*spread*i/(count-1);
+          draw(length*(.96+random()*.08),breadth,angle,.68+layer*.07,layer*r*.012);
+        }
+      });
+    }else if(design.mode==='iris'){
+      ctx.save();ctx.scale(1,.78);
+      for(const angle of [-.55,0,.55])draw(.86,.29,angle,.88);
+      for(const angle of [1.8,-1.8,Math.PI])draw(1,.48,angle,.88);
+      ctx.restore();
+      // The golden beards sit on the three falls.
+      for(const angle of [1.8,-1.8,Math.PI]){
+        ctx.save();ctx.rotate(angle);ctx.fillStyle=rgba(p.core,.85);
+        ctx.beginPath();ctx.ellipse(0,-r*.22,r*.035,r*.13,0,0,Math.PI*2);ctx.fill();ctx.restore();
       }
+    }else if(design.mode==='spiral'){
+      ctx.save();ctx.scale(1,.65);
+      const count=74;
+      for(let i=0;i<count;i++){
+        const t=i/(count-1),length=1-.73*t;
+        draw(length,.22*(1-.55*t),i*2.399963,.84);
+      }
+      ctx.restore();
     }else{
-    const layers=daisy?3:4;
-    for(let layer=0;layer<layers;layer++){
-      const count=daisy?12-layer:7-layer;
+      ctx.save();ctx.scale(1,design.mode==='spider'?.72:.62);
+      design.layers.forEach(([count,length,breadth],layer)=>{
+        for(let i=0;i<count;i++){
+          const angle=(i+layer*.5)/count*Math.PI*2;
+          draw(length*(.96+random()*.08),breadth,angle,.87);
+        }
+      });
+      ctx.restore();
+    }
+    if(design.mode==='spider'){
+      for(let i=0;i<12;i++){
+        const angle=i/12*Math.PI*2,ex=Math.sin(angle)*r*.72,ey=Math.cos(angle)*r*.36-r*.24;
+        ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(ex*.2,-r*.22,ex*.8,ey-r*.12,ex,ey);
+        ctx.strokeStyle=rgba(p.edge,.9);ctx.lineWidth=1.2;ctx.stroke();
+        ctx.fillStyle=p.core;ctx.beginPath();ctx.ellipse(ex,ey,2.5,1,angle,0,Math.PI*2);ctx.fill();
+      }
+    }else if(design.name!=='Tulip'){
+      const count=design.name==='Carnation'?35:150;
       for(let i=0;i<count;i++){
-        const spread=index===4? .75 : 1.42;
-        const angle=-spread+(i/(count-1))*spread*2+(random()-.5)*.12;
-        const length=r*(1.05-layer*.155)*(.9+random()*.18);
-        const breadth=r*(daisy?.13:.34)*(1-layer*.10);
-        petal(p,(random()-.5)*r*.055,layer*r*.018,length,breadth,angle,.58+layer*.075);
-      }
-    }
-    }
-    // The pollen and fine filaments catch the light above the petals.
-    if(index!==4){
-      for(let i=0;i<150;i++){
-        const a=random()*Math.PI*2,rad=Math.sqrt(random())*r*.20;
-        const ex=Math.cos(a)*rad,ey=Math.sin(a)*rad*.36-r*.10;
-        ctx.beginPath();ctx.moveTo(ex*.4,r*.015);ctx.quadraticCurveTo(ex*.7,ey*.35,ex,ey);
-        ctx.strokeStyle=rgba(p.core,.52);ctx.lineWidth=.65;ctx.stroke();
-        ctx.fillStyle=rgba(p.core,.8);ctx.beginPath();ctx.ellipse(ex,ey,1+random()*1.1,1.1,0,0,Math.PI*2);ctx.fill();
-      }
-    }
-    if(!daisy&&index!==4){
-      // Curled front petals form the lower lip of the bloom.
-      for(let i=0;i<3;i++){
-        const shift=(i-1)*r*.43;
-        ctx.save();ctx.translate(shift,r*.015);ctx.rotate((i-1)*.19);
-        ctx.beginPath();ctx.moveTo(-r*.53,-r*.20);
-        ctx.bezierCurveTo(-r*.42,-r*.32,-r*.19,-r*.12,r*.03,-r*.19);
-        ctx.bezierCurveTo(r*.26,-r*.28,r*.46,-r*.32,r*.55,-r*.25);
-        ctx.bezierCurveTo(r*.34,r*.11,-r*.12,r*.19,-r*.53,-r*.20);
-        const lip=ctx.createLinearGradient(0,-r*.32,0,r*.15);
-        lip.addColorStop(0,rgba(p.edge,.82));lip.addColorStop(.35,rgba(p.petal,.76));
-        lip.addColorStop(.8,rgba(p.dark,.71));lip.addColorStop(1,rgba(p.edge,.73));
-        ctx.fillStyle=lip;ctx.fill();ctx.restore();
+        const a=random()*Math.PI*2,rad=Math.sqrt(random())*r*.18;
+        const ex=Math.cos(a)*rad,ey=Math.sin(a)*rad*.48-r*.06;
+        ctx.fillStyle=rgba(p.core,.8);ctx.beginPath();
+        ctx.ellipse(ex,ey,.8+random()*1.2,1.1,0,0,Math.PI*2);ctx.fill();
       }
     }
     ctx.restore();
@@ -246,11 +251,11 @@ const Meadow = (() => {
     canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
     ctx=canvas.getContext('2d');ctx.setTransform(ratio,0,0,ratio,0,0);
     seed=92031+(index+1)*713;
-    const paletteOrder=[0,3,4,0,2,1,2,4,0];
-    const p=palettes[paletteOrder[Math.max(0,index)] ?? 0];
-    if(index>=0)textures=[0,1,2].map(v=>makePetal(p,v));
+    const design=index>=0?flowerDesigns[projects[index].slug]:null;
+    const p=design?design.palette:palettes[0];
+    if(design)textures=[0,1,2].map(v=>makePetal(p,v,design.shape));
     sky(p,index<0);
-    if(index>=0){grass(p);flower(p,index);foreground(p)}
+    if(design){grass(p);flower(p,design);foreground(p)}
     grain();
   }
   return {init(el){canvas=el},render,palettes};

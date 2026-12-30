@@ -12,6 +12,8 @@ Use the start button, mouse wheel, arrow keys, touch swipes, or the on-screen ar
 
 The WebGPU scene is bundled from the runtime under `assets/reference/runtime`. It provides the animated 3D flowers, meadow, lighting, and cinematic introduction. Browsers without a WebGPU adapter use the 2D fallback in `meadow.js`.
 
+Each project has a distinct flower in `flower-designs.js`. That file defines the scene geometry, colors, and matching 2D fallback. Add a project slug and a flower design there when adding a project. Append `?renderer=canvas` to the site URL to preview the fallback.
+
 Cormorant Garamond, Pinyon Script, and Jost are bundled locally under `assets/brand-fonts`, with their SIL Open Font Licenses. Interface icons are Lucide SVGs under `assets/lucide`, with the ISC license. Run `npm ci` followed by `npm run build:assets` to rebuild the font, icon, and scene assets.
 
 The meadow uses the scene's procedural flowers. The separate Blender peony files remain in the project for future use and are not loaded by the portfolio.
